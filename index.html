@@ -1,923 +1,870 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { 
-  ShoppingBag, Menu, X, Search, User, Phone, Instagram, Facebook, 
-  Star, Trash2, Plus, Minus, CheckCircle, ArrowRight, LogOut, MapPin, 
-  AlertTriangle, Save, MessageSquare // MessageSquare for WhatsApp icon
-} from 'lucide-react';
+        .<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Elegance Wear - Demo</title>
 
-// --- الثوابت والبيانات الأولية (تم تفريغ القائمة) ---
+  <!-- Tailwind Play CDN (يسمح باستخدام نفس كلاسز الـTailwind اللي في الكود) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // إضافة الألوان الخاصة
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'pink-e': '#f09ab8',
+            'gold-e': '#c89b58'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide (icons) -->
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.268.0/dist/lucide.min.js"></script>
+
+  <style>
+    body { font-family: "Almarai", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:#fdfbf7; }
+    @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:wght@400;700&display=swap');
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .animate-fade-in { animation: fadeIn 0.45s ease-out both; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .rounded-3xl { border-radius: 1.5rem; }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- App container -->
+<div id="app" class="min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md shadow-sm">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+      <button id="mobile-menu-btn" class="md:hidden">
+        <i data-lucide="menu"></i>
+      </button>
+      <div id="logo" class="text-2xl font-bold cursor-pointer text-center leading-none" style="line-height:1">
+        <span class="font-serif text-pink-e">Elegance</span>
+        <span class="text-xs text-gold-e block">Wear</span>
+      </div>
+      <nav class="hidden md:flex gap-8 font-medium text-gray-600">
+        <button data-nav="home" class="hover:text-pink-e">الرئيسية</button>
+        <button data-nav="products" class="hover:text-pink-e">المنتجات</button>
+        <button data-nav="admin" class="hover:text-pink-e">الإدارة</button>
+      </nav>
+      <div class="flex gap-4 items-center">
+        <button id="open-cart" class="relative">
+          <i data-lucide="shopping-bag" class="text-gray-600"></i>
+          <span id="cart-count" class="hidden absolute -top-2 -right-2 bg-pink-e text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-50 hidden md:hidden">
+    <div class="absolute inset-0 bg-black/50"></div>
+    <div class="absolute right-0 top-0 w-64 h-full bg-white p-6 shadow-2xl">
+      <button id="mobile-close" class="absolute left-4 top-4 text-gray-600"><i data-lucide="x"></i></button>
+      <div class="text-2xl font-bold mb-8 text-pink-e pt-2">Elegance Wear</div>
+      <nav class="flex flex-col gap-4 font-medium text-gray-700">
+        <button data-nav="home" class="py-2 border-b text-right hover:text-pink-e">الرئيسية</button>
+        <button data-nav="products" class="py-2 border-b text-right hover:text-pink-e">المنتجات</button>
+        <button data-nav="admin" class="py-2 border-b text-right hover:text-pink-e">الإدارة</button>
+      </nav>
+      <div class="flex gap-3 mt-8 justify-end">
+        <a id="m-inst" target="_blank"><i data-lucide="instagram" class="text-gray-500"></i></a>
+        <a id="m-fb" target="_blank"><i data-lucide="facebook" class="text-gray-500"></i></a>
+        <a id="m-wa" target="_blank"><i data-lucide="message-square" class="text-green-500"></i></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notifications -->
+  <div id="notifications" class="fixed bottom-4 left-4 z-50 space-y-2"></div>
+
+  <!-- Main -->
+  <main id="main" class="min-h-screen">
+    <!-- Views will be injected here -->
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white py-8 border-t border-[#f7c6d9] mt-auto text-center text-gray-500 text-sm">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row justify-center items-center gap-6 mb-4">
+        <a id="f-inst" class="flex items-center gap-1 text-pink-e hover:text-gold-e transition" target="_blank"><i data-lucide="instagram"></i> @Elegence_wear_boutique</a>
+        <a id="f-fb" class="flex items-center gap-1 text-pink-e hover:text-gold-e transition" target="_blank"><i data-lucide="facebook"></i> @EleganceWearOfficial</a>
+        <a id="f-wa" class="flex items-center gap-1 text-green-500 hover:text-green-700 transition font-bold" target="_blank"><i data-lucide="message-square"></i> واتساب 7 82 42 29 36</a>
+        <a id="f-phone" class="flex items-center gap-2 text-base text-pink-e hover:text-gold-e transition" href="tel:0563155681"><i data-lucide="phone"></i> 0563 155 681</a>
+      </div>
+      <p>© 2025 Elegance Wear - جميع الحقوق محفوظة</p>
+    </div>
+  </footer>
+</div>
+
+<!-- Template strings for pages (kept simple & readable) -->
+<script>
+/* --------- Constants (from your React code) --------- */
 const SLIDES = [
   { id: 1, image: 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1600', title: 'تألقي بجمالك', subtitle: 'أحدث صيحات الموضة النسائية لعام 2025' },
   { id: 2, image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=80&w=1600', title: 'أناقة لا تضاهى', subtitle: 'تصاميم حصرية تناسب ذوقك الرفيع' },
   { id: 3, image: 'https://images.unsplash.com/photo-1485230946086-1d99d5297163?auto=format&fit=crop&q=80&w=1600', title: 'عروض خاصة', subtitle: 'تخفيضات تصل إلى 50% على المجموعة الشتوية' },
 ];
+const WILAYAS = ["أدرار","الشلف","الأغواط","أم البواقي","باتنة","بجاية","بسكرة","بشار","البليدة","البويرة","تمنراست","تبسة","تلمسان","تيارت","تيزي وزو","الجزائر","الجلفة","جيجل","سطيف","سعيدة","سكيكدة","سيدي بلعباس","عنابة","قالمة","قسنطينة","المدية","مستغانم","المسيلة","معسكر","ورقلة","وهران"];
+const CONTACT_PHONE = '0563155681';
+const INSTAGRAM_HANDLE = 'Elegence_wear_boutique';
+const FACEBOOK_HANDLE = 'EleganceWearOfficial';
+const WHATSAPP_NUMBER = '213782422936';
+const PRODUCT_CATEGORIES = ['فساتين','عبايات','اكسسوارات','ملابس علوية','أطقم'];
 
-// القائمة الأولية للمنتجات فارغة الآن
-const INITIAL_PRODUCTS = []; 
-
-const WILAYAS = [
-  "أدرار", "الشلف", "الأغواط", "أم البواقي", "باتنة", "بجاية", "بسكرة", "بشار", "البليدة", "البويرة", 
-  "تمنراست", "تبسة", "تلمسان", "تيارت", "تيزي وزو", "الجزائر", "الجلفة", "جيجل", "سطيف", "سعيدة", 
-  "سكيكدة", "سيدي بلعباس", "عنابة", "قالمة", "قسنطينة", "المدية", "مستغانم", "المسيلة", "معسكر", 
-  "ورقلة", "وهران"
-];
-
-const CONTACT_PHONE = '0563155681'; 
-const INSTAGRAM_HANDLE = 'Elegence_wear_boutique'; 
-const FACEBOOK_HANDLE = 'EleganceWearOfficial'; 
-const WHATSAPP_NUMBER = '213782422936'; 
-const PRODUCT_CATEGORIES = ['فساتين', 'عبايات', 'اكسسوارات', 'ملابس علوية', 'أطقم'];
-
-// --- المكونات الفرعية ---
-const Button = ({ children, onClick, variant = 'primary', className = '', disabled, ...props }) => {
-  const baseStyle = "px-6 py-2 rounded-full font-medium transition-all duration-300 transform shadow-md flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed";
-  const variants = {
-    primary: `bg-[#f09ab8] text-white hover:bg-[#d87a99] hover:shadow-lg active:scale-95`,
-    secondary: `bg-white text-[#f09ab8] border-2 border-[#f09ab8] hover:bg-[#fff0f5] active:scale-95`,
-    gold: `bg-[#c89b58] text-white hover:bg-[#b08545] active:scale-95`,
-    outline: `bg-transparent border border-gray-300 text-gray-600 hover:bg-gray-50 active:scale-95`
-  };
-  return <button disabled={disabled} onClick={onClick} className={`${baseStyle} ${variants[variant]} ${className}`} {...props}>{children}</button>
+/* --------- App State (will persist to localStorage) --------- */
+let state = {
+  currentPage: 'home', // home | products | product-detail | cart | checkout | admin
+  products: JSON.parse(localStorage.getItem('eleganceProducts') || '[]'),
+  cart: JSON.parse(localStorage.getItem('eleganceCart') || '[]'),
+  orders: JSON.parse(localStorage.getItem('eleganceOrders') || '[]'),
+  stockTracker: JSON.parse(localStorage.getItem('eleganceStockTracker') || '{}'),
+  selectedProductId: null,
+  isAdmin: false,
+  mobileMenuOpen: false,
+  notifications: []
 };
 
-// مكون نموذج التأكيد المخصص (للحذف)
-const DeleteConfirmationModal = ({ product, onConfirm, onCancel }) => (
-    <div className="fixed inset-0 z-[100] bg-black/40 flex items-center justify-center p-4 animate-fade-in">
-        <div className="bg-white rounded-2xl p-6 md:p-10 max-w-sm w-full shadow-2xl text-center">
-            <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-            <h3 className="text-xl font-bold mb-3 text-gray-800">تأكيد الحذف</h3>
-            <p className="text-gray-600 mb-6">هل أنت متأكد من حذف المنتج **{product.name}** من المتجر؟ لا يمكن التراجع عن هذا الإجراء.</p>
-            <div className="flex justify-center gap-4">
-                <Button variant="outline" onClick={onCancel} className="w-1/2">إلغاء</Button>
-                <Button variant="primary" onClick={onConfirm} className="w-1/2 bg-red-500 hover:bg-red-600">حذف نهائي</Button>
-            </div>
+/* --------- Helpers --------- */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+const saveAll = () => {
+  localStorage.setItem('eleganceProducts', JSON.stringify(state.products));
+  localStorage.setItem('eleganceCart', JSON.stringify(state.cart));
+  localStorage.setItem('eleganceOrders', JSON.stringify(state.orders));
+  localStorage.setItem('eleganceStockTracker', JSON.stringify(state.stockTracker));
+};
+const showNotification = (msg, type='success') => {
+  const id = Date.now();
+  const el = document.createElement('div');
+  el.className = `px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in ${type==='error' ? 'bg-red-500 text-white' : 'bg-gray-800 text-white'}`;
+  el.innerHTML = `${type==='error' ? '<i data-lucide="alert-triangle"></i>' : '<i data-lucide="check-circle"></i>'} <span class="mr-2">${msg}</span>`;
+  el.dataset.id = id;
+  $('#notifications').appendChild(el);
+  lucide.replace();
+  setTimeout(()=> {
+    el.remove();
+  }, 3000);
+};
+
+/* --------- Stock helper --------- */
+const isProductInStock = (prod) => {
+  const consumed = state.stockTracker[prod.id] || 0;
+  return prod.stock > consumed;
+};
+const getRemaining = (prod) => (prod.stock - (state.stockTracker[prod.id] || 0));
+
+/* --------- Rendering functions --------- */
+function render() {
+  // update cart count
+  const totalItems = state.cart.reduce((s,i) => s + i.quantity, 0);
+  const cartCountEl = $('#cart-count');
+  if (totalItems > 0) {
+    cartCountEl.textContent = totalItems;
+    cartCountEl.classList.remove('hidden');
+  } else {
+    cartCountEl.classList.add('hidden');
+  }
+
+  // set footer links
+  $('#f-inst').href = `https://instagram.com/${INSTAGRAM_HANDLE}`;
+  $('#f-fb').href = `https://facebook.com/${FACEBOOK_HANDLE}`;
+  $('#f-wa').href = `https://wa.me/${WHATSAPP_NUMBER}`;
+  $('#m-inst').href = `https://instagram.com/${INSTAGRAM_HANDLE}`;
+  $('#m-fb').href = `https://facebook.com/${FACEBOOK_HANDLE}`;
+  $('#m-wa').href = `https://wa.me/${WHATSAPP_NUMBER}`;
+
+  // render current page
+  const main = $('#main');
+  main.innerHTML = '';
+
+  if (state.currentPage === 'home') {
+    renderHome(main);
+  } else if (state.currentPage === 'products') {
+    renderProducts(main);
+  } else if (state.currentPage === 'product-detail') {
+    renderProductDetail(main);
+  } else if (state.currentPage === 'cart') {
+    renderCart(main);
+  } else if (state.currentPage === 'checkout') {
+    renderCheckout(main);
+  } else if (state.currentPage === 'admin') {
+    renderAdmin(main);
+  }
+
+  // icons
+  lucide.replace();
+  saveAll();
+}
+
+/* ---------- Home ---------- */
+function renderHome(container) {
+  const slideHtml = SLIDES.map((s, i)=>`
+    <div class="absolute inset-0 transition-opacity duration-1000 ${i===0? 'opacity-100':'opacity-0'}" data-slide="${i}">
+      <img src="${s.image}" class="w-full h-full object-cover" alt="${s.title}" />
+      <div class="absolute inset-0 bg-black/30 flex items-center justify-center text-center px-4">
+        <div class="text-white max-w-2xl">
+          <h1 class="text-4xl md:text-6xl font-bold mb-4 font-serif">${s.title}</h1>
+          <p class="text-xl md:text-2xl mb-8">${s.subtitle}</p>
+          <button id="home-shop-btn" class="px-6 py-3 rounded-full bg-white text-gray-900 font-medium">تسوّقي الآن</button>
         </div>
+      </div>
     </div>
-);
-
-const ProductCard = ({ product, onOpen, inStock }) => (
-  <div onClick={inStock ? () => onOpen(product) : undefined} className={`group bg-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300 border border-[#f7c6d9]/30 ${inStock ? 'hover:shadow-xl cursor-pointer' : 'opacity-70 cursor-not-allowed'}`}>
-    <div className="relative aspect-[3/4] overflow-hidden bg-gray-100">
-      <img 
-        src={product.images[0] || 'https://placehold.co/800x1066/cccccc/333333?text=Elegance'} 
-        alt={product.name} 
-        className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" 
-        onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/800x1066/cccccc/333333?text=Elegance'; }}
-      />
-      {product.isNew && <span className="absolute top-3 right-3 bg-[#c89b58] text-white text-xs px-3 py-1 rounded-full shadow-sm">جديد</span>}
-      {!inStock && <span className="absolute inset-0 bg-black/40 text-white flex items-center justify-center text-lg font-bold">نفد المخزون</span>}
+  `).join('');
+  container.innerHTML = `
+    <div class="animate-fade-in space-y-12">
+      <div class="relative h-[60vh] md:h-[80vh] overflow-hidden rounded-b-[3rem] shadow-xl">${slideHtml}</div>
+      <section class="container mx-auto px-4">
+        <div class="text-center mb-10">
+          <h2 class="text-3xl font-bold font-serif text-gray-800">أحدث الوصولات</h2>
+          <div class="w-20 h-1 bg-pink-e mx-auto mt-4 rounded-full"></div>
+        </div>
+        <div id="home-products" class="container mx-auto px-4"></div>
+      </section>
     </div>
-    <div className="p-4 text-center">
-      <h3 className="text-gray-800 font-medium mb-1 truncate">{product.name}</h3>
-      <p className={`font-bold text-lg ${inStock ? 'text-[#c89b58]' : 'text-gray-400'}`}>{product.price.toLocaleString()} د.ج}</p>
-    </div>
-  </div>
-);
+  `;
 
-// --- التطبيق الرئيسي ---
-export default function App() {
-  const [currentPage, setCurrentPage] = useState('home');
-  const [cart, setCart] = useState([]);
-  const [products, setProducts] = useState(INITIAL_PRODUCTS);
-  const [orders, setOrders] = useState([]);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
-  const [notifications, setNotifications] = useState([]);
-  const [stockTracker, setStockTracker] = useState({}); 
-  const [productToDelete, setProductToDelete] = useState(null);
+  // slider auto-run only if products exist
+  let slide = 0;
+  const slides = container.querySelectorAll('[data-slide]');
+  if (slides.length>0) {
+    const t = setInterval(()=> {
+      slides[slide].classList.remove('opacity-100'); slides[slide].classList.add('opacity-0');
+      slide = (slide+1) % slides.length;
+      slides[slide].classList.remove('opacity-0'); slides[slide].classList.add('opacity-100');
+    }, 5000);
+    // stop on navigate
+    window.addEventListener('hashchange', ()=> clearInterval(t), { once:true });
+  }
 
-  // دالة للتحقق من المخزون بناءً على الطلبات المستهلكة
-  const isProductInStock = useCallback((product) => {
-    const consumed = stockTracker[product.id] || 0;
-    return product.stock > consumed;
-  }, [stockTracker]);
-
-  // تحميل وحفظ الحالة (محاكاة باستخدام localStorage)
-  useEffect(() => {
-    const savedCart = localStorage.getItem('eleganceCart');
-    const savedTracker = localStorage.getItem('eleganceStockTracker');
-    const savedOrders = localStorage.getItem('eleganceOrders'); 
-    const savedProducts = localStorage.getItem('eleganceProducts');
-
-    if (savedCart) setCart(JSON.parse(savedCart));
-    if (savedTracker) setStockTracker(JSON.parse(savedTracker));
-    if (savedOrders) setOrders(JSON.parse(savedOrders)); 
-    // تحميل قائمة المنتجات المضافة من قبل المستخدم في الجلسات السابقة
-    if (savedProducts) setProducts(JSON.parse(savedProducts)); 
-  }, []);
-
-  // حفظ حالة المنتجات بشكل دوري
-  useEffect(() => {
-    localStorage.setItem('eleganceProducts', JSON.stringify(products));
-  }, [products]);
-
-  // حفظ السلة والطلبات والمخزون
-  useEffect(() => {
-    localStorage.setItem('eleganceCart', JSON.stringify(cart));
-  }, [cart]);
-
-  useEffect(() => {
-    localStorage.setItem('eleganceStockTracker', JSON.stringify(stockTracker));
-  }, [stockTracker]);
-
-  useEffect(() => {
-    localStorage.setItem('eleganceOrders', JSON.stringify(orders)); 
-  }, [orders]);
-
-  // التنقل
-  const navigateTo = (page, product = null) => {
-    setCurrentPage(page);
-    setMobileMenuOpen(false);
-    window.scrollTo(0, 0);
-    if (product) setSelectedProduct(product);
-  };
-
-  // دوال السلة
-  const addToCart = (product, size = 'M') => {
-    const totalInCart = cart.filter(item => item.id === product.id).reduce((sum, item) => sum + item.quantity, 0);
-    const totalConsumed = (stockTracker[product.id] || 0) + totalInCart + 1;
-    
-    if (totalConsumed > product.stock) {
-      showNotification('عذراً، الكمية المتبقية محدودة ولا يمكن إضافة المزيد.', 'error');
-      return;
-    }
-
-    const existingItem = cart.find(item => item.id === product.id && item.size === size);
-    if (existingItem) {
-      setCart(cart.map(item => item.id === product.id && item.size === size ? { ...item, quantity: item.quantity + 1 } : item));
-    } else {
-      setCart([...cart, { ...product, size, quantity: 1 }]);
-    }
-    showNotification('تمت الإضافة للسلة');
-  };
-
-  const removeFromCart = (id, size) => setCart(cart.filter(item => !(item.id === id && item.size === size)));
-  
-  const updateQuantity = (id, size, delta) => {
-    setCart(cart.map(item => {
-      if (item.id === id && item.size === size) {
-        const newQuantity = Math.max(1, item.quantity + delta);
-        const product = products.find(p => p.id === id);
-        
-        // التحقق من عدم تجاوز المخزون عند الزيادة
-        if (delta > 0) {
-            const currentTotalConsumption = (stockTracker[id] || 0) + cart.filter(i => i.id === id).reduce((sum, i) => sum + i.quantity, 0) - item.quantity;
-            if (currentTotalConsumption + newQuantity > product.stock) {
-                showNotification('عذراً، لا يمكن تجاوز الكمية المتوفرة في المخزون.', 'error');
-                return item; 
-            }
-        }
-        
-        return { ...item, quantity: newQuantity };
-      }
-      return item;
-    }));
-  };
-
-  // دالة لتلقي طلب جديد عند إتمام عملية الدفع وتحديث المخزون
-  const handleNewOrder = (data, items, total) => {
-    const newOrder = {
-      id: Math.floor(Math.random() * 90000) + 10000,
-      customer: `${data.firstName} ${data.lastName}`,
-      phone: data.phone,
-      location: `${data.wilaya} - ${data.city}`,
-      address: data.address,
-      items: items.map(item => ({ name: item.name, quantity: item.quantity, size: item.size, productId: item.id, price: item.price })),
-      total: total,
-      status: 'pending', 
-      date: new Date().toLocaleDateString('ar-DZ')
-    };
-
-    // تحديث المخزون المستهلك بناءً على الطلب الجديد
-    setStockTracker(prevTracker => {
-      const newTracker = { ...prevTracker };
-      items.forEach(item => {
-        newTracker[item.id] = (newTracker[item.id] || 0) + item.quantity;
+  // home products grid
+  const hp = $('#home-products');
+  if (state.products.length === 0) {
+    hp.innerHTML = `<div class="text-center py-10 text-gray-500 bg-white rounded-2xl shadow-md border border-gray-100">
+      <p class="text-lg font-medium mb-4">المتجر فارغ حاليًا.</p>
+      <p class="mb-6">يرجى تسجيل الدخول إلى <button id="home-admin-btn" class="text-pink-e hover:text-gold-e font-bold">لوحة الإدارة</button> وإضافة المنتجات الأولى!</p>
+    </div>`;
+    $('#home-admin-btn')?.addEventListener('click', ()=> navigate('admin'));
+  } else {
+    const list = state.products.slice(0,4).map(p => productCardHtml(p)).join('');
+    hp.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">${list}</div>`;
+    // attach open product handlers
+    hp.querySelectorAll('[data-open-id]').forEach(btn => {
+      btn.addEventListener('click', ()=> {
+        const id = btn.dataset.openId;
+        state.selectedProductId = id;
+        navigate('product-detail');
       });
-      return newTracker;
     });
+  }
 
-    setOrders([newOrder, ...orders]); 
-  };
+  // shop button
+  container.querySelector('#home-shop-btn')?.addEventListener('click', ()=> navigate('products'));
+}
 
-  const showNotification = (msg, type = 'success') => {
-    const id = Date.now();
-    setNotifications(prev => [...prev, { id, msg, type }]);
-    setTimeout(() => setNotifications(prev => prev.filter(n => n.id !== id)), 3000);
-  };
+/* ---------- Products page ---------- */
+function productCardHtml(p) {
+  const inStock = isProductInStock(p);
+  return `
+    <div class="group bg-white rounded-2xl overflow-hidden shadow-sm transition-all duration-300 border border-[#f7c6d9]/30 ${inStock ? 'hover:shadow-xl cursor-pointer' : 'opacity-70 cursor-not-allowed'}">
+      <div class="relative aspect-[3/4] overflow-hidden bg-gray-100">
+        <img src="${p.images && p.images[0] ? p.images[0] : 'https://placehold.co/800x1066/cccccc/333333?text=Elegance'}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+        ${p.isNew ? `<span class="absolute top-3 right-3 bg-gold-e text-white text-xs px-3 py-1 rounded-full shadow-sm">جديد</span>` : ''}
+        ${!inStock ? `<span class="absolute inset-0 bg-black/40 text-white flex items-center justify-center text-lg font-bold">نفد المخزون</span>` : ''}
+      </div>
+      <div class="p-4 text-center">
+        <h3 class="text-gray-800 font-medium mb-1 truncate">${p.name}</h3>
+        <p class="font-bold text-lg ${inStock ? 'text-gold-e' : 'text-gray-400'}">${Number(p.price).toLocaleString()} د.ج</p>
+        <div class="mt-3">
+          <button data-open-id="${p.id}" class="px-4 py-2 rounded-full bg-pink-e text-white">عرض</button>
+        </div>
+      </div>
+    </div>
+  `;
+}
 
-  const cartTotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+function renderProducts(container) {
+  container.innerHTML = `
+    <div class="container mx-auto px-4 py-8 animate-fade-in">
+      <div class="bg-white p-6 rounded-2xl shadow-sm mb-8 flex flex-col md:flex-row gap-6 justify-between items-center">
+        <div class="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 no-scrollbar" id="prod-cats"></div>
+        <div class="relative w-full md:w-64">
+          <i data-lucide="search" class="absolute right-3 top-2.5 text-gray-400 w-5 h-5"></i>
+          <input id="prod-search" type="text" placeholder="بحث..." class="w-full pl-4 pr-10 py-2 rounded-full border focus:outline-none focus:border-pink-e" />
+        </div>
+      </div>
+      <div id="products-list"></div>
+    </div>
+  `;
+  // categories
+  const catsEl = $('#prod-cats');
+  const cats = ['الكل', ...Array.from(new Set(state.products.map(p=>p.category || 'غير مصنف')))];
+  catsEl.innerHTML = cats.map(c => `<button class="px-4 py-2 rounded-full whitespace-nowrap transition-colors ${c==='الكل' ? 'bg-pink-e text-white' : 'bg-gray-100 text-gray-600'}">${c}</button>`).join('');
+  // search & listing
+  const search = $('#prod-search');
+  const listEl = $('#products-list');
+  function updateList() {
+    const q = search.value.trim().toLowerCase();
+    const activeCat = Array.from(catsEl.querySelectorAll('button')).find(b=> b.classList.contains('bg-pink-e'))?.textContent || 'الكل';
+    const filtered = state.products.filter(p => (activeCat === 'الكل' || (p.category || 'غير مصنف') === activeCat) && p.name.toLowerCase().includes(q));
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="text-center py-20 bg-white rounded-3xl shadow-sm">
+        <i data-lucide="search" class="w-20 h-20 text-gray-200 mx-auto mb-4"></i>
+        <p class="text-gray-500 mb-6">${state.products.length === 0 ? 'المتجر فارغ حاليًا. يرجى إضافة منتجات عبر لوحة الإدارة.' : 'عذراً، لا توجد منتجات تطابق معايير البحث أو التصفية المحددة.'}</p>
+        ${state.products.length === 0 ? '<button id="go-admin" class="px-4 py-2 rounded-full bg-gold-e text-white">انتقل إلى الإدارة</button>' : ''}
+      </div>`;
+      $('#go-admin')?.addEventListener('click', ()=> navigate('admin'));
+    } else {
+      listEl.innerHTML = `<div class="grid grid-cols-2 md:grid-cols-4 gap-6">${filtered.map(p => productCardHtml(p)).join('')}</div>`;
+      listEl.querySelectorAll('[data-open-id]').forEach(btn => btn.addEventListener('click', ()=> {
+        state.selectedProductId = btn.dataset.openId;
+        navigate('product-detail');
+      }));
+    }
+    lucide.replace();
+  }
+  // category click
+  catsEl.querySelectorAll('button').forEach(btn => {
+    btn.addEventListener('click', ()=> {
+      catsEl.querySelectorAll('button').forEach(b=> b.classList.remove('bg-pink-e','text-white'));
+      btn.classList.add('bg-pink-e','text-white');
+      updateList();
+    });
+  });
+  search.addEventListener('input', updateList);
+  updateList();
+}
 
-  // --- الصفحات ---
+/* ---------- Product Detail ---------- */
+function renderProductDetail(container) {
+  const prod = state.products.find(p => String(p.id) === String(state.selectedProductId));
+  if (!prod) { navigate('products'); return; }
+  const inStock = isProductInStock(prod);
+  const remaining = getRemaining(prod);
+  const imagesHtml = (prod.images && prod.images.length>1) ? prod.images.map((img,idx)=>`<img src="${img}" data-img="${img}" class="w-20 h-20 object-cover rounded-lg border-2 cursor-pointer ${idx===0? 'border-pink-e':''}" />`).join('') : '';
 
-  // 1. الرئيسية
-  const PageHome = () => {
-    const [slide, setSlide] = useState(0);
-    useEffect(() => {
-      if (products.length > 0) {
-        const t = setInterval(() => setSlide(s => (s + 1) % SLIDES.length), 5000);
-        return () => clearInterval(t);
-      }
-    }, [products.length]);
+  container.innerHTML = `
+    <div class="container mx-auto px-4 py-12 animate-fade-in">
+      <button id="back-to-products" class="flex items-center text-gray-500 hover:text-pink-e mb-6"><i data-lucide="arrow-right" class="ml-2"></i> عودة للمنتجات</button>
+      <div class="bg-white rounded-3xl shadow-lg overflow-hidden flex flex-col md:flex-row">
+        <div class="md:w-1/2 p-4">
+          <div class="h-[60vh] md:h-[80vh] relative mb-4">
+            <img id="main-prod-img" src="${prod.images && prod.images[0] ? prod.images[0] : (prod.image||'https://placehold.co/800x1066/cccccc/333333?text=Elegance')}" class="w-full h-full object-cover" />
+          </div>
+          ${imagesHtml ? `<div class="flex gap-2 overflow-x-auto pb-4 px-2">${imagesHtml}</div>` : ''}
+        </div>
 
-    return (
-      <div className="animate-fade-in space-y-12">
-        <div className="relative h-[60vh] md:h-[80vh] overflow-hidden rounded-b-[3rem] shadow-xl">
-          {SLIDES.map((s, i) => (
-            <div key={s.id} className={`absolute inset-0 transition-opacity duration-1000 ${i === slide ? 'opacity-100' : 'opacity-0'}`}>
-              <img src={s.image} className="w-full h-full object-cover" alt={s.title} />
-              <div className="absolute inset-0 bg-black/30 flex items-center justify-center text-center px-4">
-                <div className="text-white max-w-2xl">
-                  <h1 className="text-4xl md:text-6xl font-bold mb-4 font-serif">{s.title}</h1>
-                  <p className="text-xl md:text-2xl mb-8">{s.subtitle}</p>
-                  <Button onClick={() => navigateTo('products')} className="mx-auto bg-white text-gray-900 hover:bg-[#f09ab8] hover:text-white border-0">تسوّقي الآن</Button>
+        <div class="md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
+          <span class="text-gold-e font-bold text-xl mb-2">${Number(prod.price).toLocaleString()} د.ج</span>
+          <h1 class="text-3xl font-bold mb-6 font-serif text-gray-800">${prod.name}</h1>
+          <p class="text-gray-600 mb-8 leading-relaxed border-b pb-4">قطعة مميزة تضيف لمسة من الرقي لإطلالتك.</p>
+
+          <p class="text-sm font-medium mb-4">
+            <span class="px-3 py-1 rounded-full text-white text-xs font-bold ${inStock ? 'bg-green-500' : 'bg-red-500'}">
+              ${inStock ? 'متوفر' : 'نفد المخزون'}
+            </span>
+            ${inStock && remaining>0 ? `<span class="text-gray-500 mr-2"> (الكمية المتبقية: ${remaining})</span>` : ''}
+          </p>
+
+          <div class="mb-8">
+            <h3 class="font-medium mb-3 text-gray-700">اختيار المقاس:</h3>
+            <div class="flex gap-3" id="sizes">
+              <button class="w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-sm bg-pink-e text-white border-pink-e">M</button>
+              <button class="w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-sm">S</button>
+              <button class="w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-sm">L</button>
+              <button class="w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-sm">XL</button>
+            </div>
+          </div>
+
+          <button id="add-to-cart" class="w-full py-4 text-lg rounded-full bg-pink-e text-white shadow-lg mb-3">${inStock ? 'إضافة للسلة' : 'انتهت الكمية - نفد المخزون'}</button>
+
+          <a id="wa-link" class="block">
+            <button class="w-full py-4 text-lg rounded-full border border-green-500 bg-green-500 text-white">طلب عبر واتساب</button>
+          </a>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // interactions
+  $('#back-to-products').addEventListener('click', ()=> navigate('products'));
+  // images thumbnails
+  container.querySelectorAll('[data-img]').forEach(imgEl => {
+    imgEl.addEventListener('click', ()=> {
+      $('#main-prod-img').src = imgEl.dataset.img;
+      container.querySelectorAll('[data-img]').forEach(i=> i.classList.remove('border-pink-e'));
+      imgEl.classList.add('border-pink-e');
+    });
+  });
+
+  // size selection
+  let selectedSize = 'M';
+  container.querySelectorAll('#sizes button').forEach(b => {
+    b.addEventListener('click', ()=> {
+      container.querySelectorAll('#sizes button').forEach(x=> x.classList.remove('bg-pink-e','text-white','border-pink-e'));
+      b.classList.add('bg-pink-e','text-white','border-pink-e');
+      selectedSize = b.textContent.trim();
+    });
+  });
+
+  // add to cart
+  $('#add-to-cart').addEventListener('click', ()=> {
+    if (!isProductInStock(prod)) { showNotification('عذراً، المنتج نفد من المخزون', 'error'); return; }
+    // check consumption
+    const totalInCart = state.cart.filter(item => item.id === prod.id).reduce((s,i)=> s + i.quantity, 0);
+    const totalConsumed = (state.stockTracker[prod.id] || 0) + totalInCart + 1;
+    if (totalConsumed > prod.stock) { showNotification('عذراً، الكمية المتبقية محدودة', 'error'); return; }
+    // add
+    const existing = state.cart.find(i=> i.id === prod.id && i.size === selectedSize);
+    if (existing) existing.quantity += 1;
+    else state.cart.push({ id: prod.id, name: prod.name, price: Number(prod.price), size: selectedSize, quantity: 1 });
+    showNotification('تمت الإضافة للسلة');
+    saveAll();
+    render();
+  });
+
+  // whatsapp link
+  $('#wa-link').href = `https://wa.me/${WHATSAPP_NUMBER}?text=أرغب في طلب المنتج: ${encodeURIComponent(prod.name)} (مقاس: M)`;
+}
+
+/* ---------- Cart ---------- */
+function renderCart(container) {
+  const cartTotal = state.cart.reduce((s,i)=> s + (i.price * i.quantity), 0);
+  const html = `
+    <div class="container mx-auto px-4 py-12 animate-fade-in min-h-[60vh]">
+      <h2 class="text-3xl font-bold text-center mb-10 font-serif text-pink-e">سلة المشتريات</h2>
+      ${state.cart.length === 0 ? `
+        <div class="text-center py-20 bg-white rounded-3xl shadow-sm">
+          <i data-lucide="shopping-bag" class="w-20 h-20 text-gray-200 mx-auto mb-4"></i>
+          <p class="text-gray-500 mb-6">السلة فارغة</p>
+          <button id="cart-shop" class="px-4 py-2 rounded-full bg-pink-e text-white">تسوّقي الآن</button>
+        </div>
+      ` : `
+        <div class="flex flex-col lg:flex-row gap-8">
+          <div class="lg:w-2/3 space-y-4" id="cart-items">
+            ${state.cart.map((item, idx) => {
+              const prod = state.products.find(p=> p.id == item.id);
+              const img = prod && prod.images && prod.images[0] ? prod.images[0] : 'https://placehold.co/80x96/cccccc/333333?text=N/A';
+              return `<div class="bg-white p-4 rounded-2xl shadow-sm flex gap-4 items-center">
+                <img src="${img}" class="w-20 h-24 object-cover rounded-lg" />
+                <div class="flex-1">
+                  <h3 class="font-bold">${item.name}</h3>
+                  <p class="text-sm text-gray-500">مقاس: ${item.size}</p>
+                  <p class="text-pink-e font-bold">${item.price.toLocaleString()} د.ج</p>
                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-        
-        <section className="container mx-auto px-4">
-          <div className="text-center mb-10">
-            <h2 className="text-3xl font-bold font-serif text-gray-800">أحدث الوصولات</h2>
-            <div className="w-20 h-1 bg-[#f09ab8] mx-auto mt-4 rounded-full"></div>
-          </div>
-          {products.length === 0 ? (
-             <div className="text-center py-10 text-gray-500 bg-white rounded-2xl shadow-md border border-gray-100">
-                <p className="text-lg font-medium mb-4">المتجر فارغ حاليًا.</p>
-                <p className="mb-6">يرجى تسجيل الدخول إلى <button onClick={() => navigateTo('admin')} className="text-[#f09ab8] hover:text-[#c89b58] font-bold">لوحة الإدارة</button> وإضافة المنتجات الأولى!</p>
-            </div>
-          ) : (
-             <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {products.slice(0, 4).map(p => <ProductCard key={p.id} product={p} onOpen={navigateTo} inStock={isProductInStock(p)} />)}
-            </div>
-          )}
-        </section>
-      </div>
-    );
-  };
-
-  // 2. المنتجات
-  const PageProducts = () => {
-    const [cat, setCat] = useState('All');
-    const [search, setSearch] = useState('');
-    const filtered = products.filter(p => (cat === 'All' || p.category === cat) && p.name.toLowerCase().includes(search.toLowerCase()));
-    const categories = ['الكل', ...new Set(products.map(p => p.category))];
-
-    return (
-      <div className="container mx-auto px-4 py-8 animate-fade-in">
-        <div className="bg-white p-6 rounded-2xl shadow-sm mb-8 flex flex-col md:flex-row gap-6 justify-between items-center">
-          <div className="flex gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 no-scrollbar">
-            {categories.map(c => (
-              <button key={c} onClick={() => setCat(c === 'الكل' ? 'All' : c)} className={`px-4 py-2 rounded-full whitespace-nowrap transition-colors ${((c === 'الكل' && cat === 'All') || c === cat) ? 'bg-[#f09ab8] text-white' : 'bg-gray-100 text-gray-600'}`}>
-                {c}
-              </button>
-            ))}
-          </div>
-          <div className="relative w-full md:w-64">
-            <Search className="absolute right-3 top-2.5 text-gray-400 w-5 h-5" />
-            <input type="text" placeholder="بحث..." className="w-full pl-4 pr-10 py-2 rounded-full border focus:outline-none focus:border-[#f09ab8]" onChange={e => setSearch(e.target.value)} />
-          </div>
-        </div>
-        
-        {filtered.length === 0 ? (
-            <div className="text-center py-20 bg-white rounded-3xl shadow-sm">
-                <Search className="w-20 h-20 text-gray-200 mx-auto mb-4" />
-                <p className="text-gray-500 mb-6">
-                    {products.length === 0 ? 
-                        'المتجر فارغ حاليًا. يرجى إضافة منتجات عبر لوحة الإدارة.' : 
-                        'عذراً، لا توجد منتجات تطابق معايير البحث أو التصفية المحددة.'}
-                </p>
-                {products.length === 0 && (
-                    <Button onClick={() => navigateTo('admin')} variant="gold">انتقل إلى الإدارة</Button>
-                )}
-            </div>
-        ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-                {filtered.map(p => <ProductCard key={p.id} product={p} onOpen={navigateTo} inStock={isProductInStock(p)} />)}
-            </div>
-        )}
-      </div>
-    );
-  };
-
-  // 3. تفاصيل المنتج
-  const PageProductDetail = () => {
-    if (!selectedProduct) return null;
-    const [size, setSize] = useState('M');
-    // نستخدم الصورة الأولى كرئيسية مبدئياً
-    const [mainImage, setMainImage] = useState(selectedProduct.images[0] || selectedProduct.image);
-    const inStock = isProductInStock(selectedProduct);
-    const remainingStock = selectedProduct.stock - (stockTracker[selectedProduct.id] || 0);
-    
-    // Fallback image 
-    const fallbackImage = 'https://placehold.co/800x1066/cccccc/333333?text=Elegance';
-    
-    // قائمة المقاسات المتاحة
-    const availableSizes = ['S', 'M', 'L', 'XL'];
-
-    return (
-      <div className="container mx-auto px-4 py-12 animate-fade-in">
-        <button onClick={() => navigateTo('products')} className="flex items-center text-gray-500 hover:text-[#f09ab8] mb-6">
-          <ArrowRight className="ml-2 w-5 h-5"/> عودة للمنتجات
-        </button>
-        <div className="bg-white rounded-3xl shadow-lg overflow-hidden flex flex-col md:flex-row">
-          {/* قسم الصور */}
-          <div className="md:w-1/2">
-            {/* الصورة الرئيسية */}
-            <div className="h-[60vh] md:h-[80vh] relative mb-4">
-              <img 
-                src={mainImage} 
-                className="w-full h-full object-cover" 
-                alt={selectedProduct.name}
-                onError={(e) => { e.target.onerror = null; e.target.src = fallbackImage; }}
-              />
-            </div>
-            {/* شريط الصور المصغرة */}
-            {selectedProduct.images.length > 1 && (
-                <div className="flex gap-2 overflow-x-auto pb-4 px-4 md:px-6">
-                    {selectedProduct.images.map((img, index) => (
-                        <img 
-                            key={index}
-                            src={img}
-                            onClick={() => setMainImage(img)}
-                            className={`w-20 h-20 object-cover rounded-lg border-2 cursor-pointer transition flex-shrink-0 ${mainImage === img ? 'border-[#f09ab8] ring-2 ring-[#f09ab8]/50' : 'border-gray-200 hover:border-gray-400'}`}
-                            onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/80x80/f0f0f0/999999?text=N/A'; }}
-                            alt={`صورة ${index + 1} للمنتج`}
-                        />
-                    ))}
+                <div class="flex items-center gap-3">
+                  <button data-qty-dec="${idx}" class="p-1 text-gray-400 hover:text-pink-e"><i data-lucide="minus"></i></button>
+                  <span class="font-medium">${item.quantity}</span>
+                  <button data-qty-inc="${idx}" class="p-1 text-gray-400 hover:text-pink-e"><i data-lucide="plus"></i></button>
                 </div>
-            )}
+                <button data-remove="${idx}" class="text-red-400"><i data-lucide="trash-2"></i></button>
+              </div>`;
+            }).join('')}
           </div>
-          
-          {/* قسم التفاصيل */}
-          <div className="md:w-1/2 p-8 md:p-12 flex flex-col justify-center">
-            <span className="text-[#c89b58] font-bold text-xl mb-2">{selectedProduct.price.toLocaleString()} د.ج</span>
-            <h1 className="text-3xl font-bold mb-6 font-serif text-gray-800">{selectedProduct.name}</h1>
-            <p className="text-gray-600 mb-8 leading-relaxed border-b pb-4">قطعة مميزة تضيف لمسة من الرقي لإطلالتك. مصنوعة بعناية فائقة وتصميم عصري يواكب أحدث خطوط الموضة.</p>
-            
-            {/* حالة المخزون */}
-            <p className="text-sm font-medium mb-4">
-                <span className={`px-3 py-1 rounded-full text-white text-xs font-bold ${inStock ? 'bg-green-500' : 'bg-red-500'}`}>
-                    {inStock ? 'متوفر' : 'نفد المخزون'}
-                </span>
-                {inStock && remainingStock > 0 && <span className="text-gray-500 mr-2"> (الكمية المتبقية: {remainingStock})</span>}
-            </p>
-
-            {/* اختيار المقاس */}
-            <div className="mb-8">
-              <h3 className="font-medium mb-3 text-gray-700">اختيار المقاس:</h3>
-              <div className="flex gap-3">
-                {availableSizes.map(s => (
-                  <button key={s} onClick={() => setSize(s)} className={`w-12 h-12 rounded-lg border-2 flex items-center justify-center font-bold text-sm transition-all ${size === s ? 'bg-[#f09ab8] text-white border-[#f09ab8] shadow-md' : 'bg-gray-50 text-gray-700 border-gray-200 hover:border-[#f09ab8]/50'}`}>{s}</button>
-                ))}
-              </div>
-            </div>
-            
-            {/* زر الإضافة للسلة */}
-            <Button 
-                onClick={() => addToCart(selectedProduct, size)} 
-                className="w-full py-4 text-lg shadow-lg shadow-[#f09ab8]/30"
-                disabled={!inStock}
-            >
-                {!inStock ? 'انتهت الكمية - نفد المخزون' : 'إضافة للسلة'}
-            </Button>
-            
-            {/* زر الواتساب */}
-            <a 
-                href={`https://wa.me/${WHATSAPP_NUMBER}?text=أرغب في طلب المنتج: ${selectedProduct.name} (مقاس: ${size})`} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="mt-4 w-full"
-            >
-                <Button variant="secondary" className="w-full py-4 text-lg bg-green-500 border-green-500 text-white hover:bg-green-600">
-                    <MessageSquare size={20} /> طلب عبر واتساب
-                </Button>
-            </a>
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // 4. السلة
-  const PageCart = () => (
-    <div className="container mx-auto px-4 py-12 animate-fade-in min-h-[60vh]">
-      <h2 className="text-3xl font-bold text-center mb-10 font-serif text-[#f09ab8]">سلة المشتريات</h2>
-      {cart.length === 0 ? (
-        <div className="text-center py-20 bg-white rounded-3xl shadow-sm">
-          <ShoppingBag className="w-20 h-20 text-gray-200 mx-auto mb-4" />
-          <p className="text-gray-500 mb-6">السلة فارغة</p>
-          <Button onClick={() => navigateTo('products')}>تسوّقي الآن</Button>
-        </div>
-      ) : (
-        <div className="flex flex-col lg:flex-row gap-8">
-          <div className="lg:w-2/3 space-y-4">
-            {cart.map((item, idx) => {
-                const currentProduct = products.find(p => p.id === item.id);
-                // تحقق إضافي من وجود المنتج (قد يكون حذف من الإدارة)
-                if (!currentProduct) return <div key={idx} className="bg-red-50 p-4 rounded-xl text-red-700">تم حذف هذا المنتج من المتجر. يرجى إزالته من السلة. <button onClick={() => removeFromCart(item.id, item.size)} className="underline mr-2">إزالة</button></div>;
-
-                return (
-                  <div key={idx} className="bg-white p-4 rounded-2xl shadow-sm flex gap-4 items-center">
-                    <img 
-                      src={currentProduct.images[0] || 'https://placehold.co/80x96/cccccc/333333?text=N/A'} 
-                      className="w-20 h-24 object-cover rounded-lg" 
-                      alt={item.name} 
-                      onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/80x96/cccccc/333333?text=N/A'; }}
-                    />
-                    <div className="flex-1">
-                      <h3 className="font-bold">{item.name}</h3>
-                      <p className="text-sm text-gray-500">مقاس: {item.size}</p>
-                      <p className="text-[#f09ab8] font-bold">{item.price.toLocaleString()} د.ج</p>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <button onClick={() => updateQuantity(item.id, item.size, -1)} className="p-1 text-gray-400 hover:text-[#f09ab8]"><Minus size={16}/></button>
-                      <span className="font-medium">{item.quantity}</span>
-                      <button onClick={() => updateQuantity(item.id, item.size, 1)} className="p-1 text-gray-400 hover:text-[#f09ab8]"><Plus size={16}/></button>
-                    </div>
-                    <button onClick={() => removeFromCart(item.id, item.size)} className="text-red-400"><Trash2 size={20}/></button>
-                  </div>
-                )})}
-          </div>
-          <div className="lg:w-1/3">
-            <div className="bg-white p-6 rounded-2xl shadow-lg border border-[#f09ab8]/20 sticky top-24">
-              <div className="flex justify-between font-bold text-lg mb-4">
+          <div class="lg:w-1/3">
+            <div class="bg-white p-6 rounded-2xl shadow-lg border border-[#f09ab8]/20 sticky top-24">
+              <div class="flex justify-between font-bold text-lg mb-4">
                 <span>المجموع الفرعي</span>
-                <span>{cartTotal.toLocaleString()} د.ج</span>
+                <span>${cartTotal.toLocaleString()} د.ج</span>
               </div>
-              <div className="flex justify-between text-sm mb-4 text-gray-600">
+              <div class="flex justify-between text-sm mb-4 text-gray-600">
                 <span>رسوم التوصيل</span>
                 <span>500 د.ج</span>
               </div>
-              <div className="flex justify-between font-bold text-xl pt-4 border-t border-gray-100">
+              <div class="flex justify-between font-bold text-xl pt-4 border-t border-gray-100">
                 <span>الإجمالي الكلي</span>
-                <span className="text-[#c89b58]">{(cartTotal + 500).toLocaleString()} د.ج</span>
+                <span class="text-gold-e">${(cartTotal + 500).toLocaleString()} د.ج</span>
               </div>
-              <Button onClick={() => navigateTo('checkout')} className="w-full py-3 mt-6">متابعة الدفع</Button>
+              <button id="go-checkout" class="w-full py-3 mt-6 rounded-full bg-pink-e text-white">متابعة الدفع</button>
             </div>
           </div>
         </div>
-      )}
+      `}
     </div>
-  );
+  `;
+  container.innerHTML = html;
+  lucide.replace();
 
-  // 5. الدفع 
-  const PageCheckout = () => {
-    const [form, setForm] = useState({ firstName: '', lastName: '', phone: '', wilaya: 'الجزائر', city: '', address: '' });
-    const [done, setDone] = useState(false);
+  $('#cart-shop')?.addEventListener('click', ()=> navigate('products'));
+  $('#go-checkout')?.addEventListener('click', ()=> {
+    if (state.cart.length === 0) { showNotification('السلة فارغة. أضف منتجات أولاً', 'error'); return; }
+    navigate('checkout');
+  });
 
-    const handleSubmit = (e) => {
-      e.preventDefault();
-      if (cart.length === 0) {
-        showNotification('السلة فارغة. يرجى إضافة منتجات أولاً.', 'error');
-        return;
-      }
-
-      handleNewOrder(form, cart, cartTotal + 500);
-      
-      setCart([]);
-      setDone(true);
-      setTimeout(() => { setDone(false); navigateTo('home'); }, 4000); 
-    };
-
-    if (done) return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center text-center animate-fade-in">
-        <CheckCircle className="w-24 h-24 text-green-500 mx-auto mb-6" />
-        <h2 className="text-3xl font-bold mb-2">شكراً لطلبك!</h2>
-        <p className="text-gray-500">تم استلام طلبك بنجاح. سيتم الاتصال بك قريباً لتأكيده.</p>
-      </div>
-    );
-
-    return (
-      <div className="container mx-auto px-4 py-12 max-w-3xl animate-fade-in">
-        <h2 className="text-3xl font-bold text-center mb-8 font-serif text-[#f09ab8]">إتمام الطلب</h2>
-        <form onSubmit={handleSubmit} className="bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
-          <h3 className="text-xl font-bold text-gray-700 mb-4 border-b pb-2">1. بيانات الزبون</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">اللقب</label>
-              <input required type="text" className="w-full px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white focus:border-[#f09ab8] outline-none transition" 
-                onChange={e => setForm({...form, lastName: e.target.value})} placeholder="مثال: بن محمد" />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">الإسم</label>
-              <input required type="text" className="w-full px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white focus:border-[#f09ab8] outline-none transition" 
-                onChange={e => setForm({...form, firstName: e.target.value})} placeholder="مثال: أمينة" />
-            </div>
-          </div>
-
-          <div className="mb-8">
-            <label className="block text-sm font-medium text-gray-700 mb-2">رقم الهاتف</label>
-            <div className="relative">
-              <Phone className="absolute right-4 top-3.5 text-gray-400 w-5 h-5" />
-              <input 
-                required 
-                type="tel" 
-                pattern="[0-9]{10}" // لضمان إدخال 10 أرقام (05/06/07XXXXXXXX)
-                className="w-full pr-12 pl-4 py-3 rounded-xl border bg-gray-50 focus:bg-white focus:border-[#f09ab8] outline-none transition" 
-                onChange={e => setForm({...form, phone: e.target.value})} 
-                placeholder="05/06/07 xxxxxxxx" 
-              />
-            </div>
-          </div>
-
-          <h3 className="text-xl font-bold text-gray-700 mb-4 border-b pb-2">2. معلومات التوصيل</h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">الولاية</label>
-              <div className="relative">
-                <MapPin className="absolute right-4 top-3.5 text-gray-400 w-5 h-5" />
-                <select className="w-full pr-12 pl-4 py-3 rounded-xl border bg-gray-50 focus:bg-white focus:border-[#f09ab8] outline-none transition appearance-none"
-                  onChange={e => setForm({...form, wilaya: e.target.value})} value={form.wilaya}>
-                  {WILAYAS.map(w => <option key={w} value={w}>{w}</option>)}
-                </select>
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">المدينة (البلدية)</label>
-              <input required type="text" className="w-full px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white focus:border-[#f09ab8] outline-none transition" 
-                onChange={e => setForm({...form, city: e.target.value})} placeholder="مثال: باب الزوار" />
-            </div>
-          </div>
-
-          <div className="mb-8">
-            <label className="block text-sm font-medium text-gray-700 mb-2">العنوان التفصيلي (الحي، رقم الباب)</label>
-            <textarea required rows="2" className="w-full px-4 py-3 rounded-xl border bg-gray-50 focus:bg-white focus:border-[#f09ab8] outline-none transition"
-              onChange={e => setForm({...form, address: e.target.value})} placeholder="حي الزهور، عمارة 5، شقة 10..."></textarea>
-          </div>
-
-          <div className="border-t pt-6">
-            <div className="flex justify-between items-center mb-6">
-              <span className="text-gray-600">المجموع الكلي (مع التوصيل)</span>
-              <span className="text-2xl font-bold text-[#c89b58]">{(cartTotal + 500).toLocaleString()} د.ج</span>
-            </div>
-            <Button type="submit" className="w-full py-4 text-lg shadow-xl shadow-[#f09ab8]/20" disabled={cart.length === 0}>
-                {cart.length === 0 ? 'السلة فارغة' : 'تأكيد الطلب'}
-            </Button>
-          </div>
-        </form>
-      </div>
-    );
-  };
-
-  // 6. لوحة التحكم 
-  const PageAdmin = () => {
-    const [login, setLogin] = useState({ email: '', pass: '' });
-    const [activeTab, setActiveTab] = useState('products');
-    const [newProd, setNewProd] = useState({ name: '', price: '', stock: 1, category: PRODUCT_CATEGORIES[0], image1: '', image2: '', image3: '' });
-
-    // بيانات الدخول: admin@elegance.com / 123456
-    if (!isAdmin) return (
-      <div className="min-h-[60vh] flex items-center justify-center animate-fade-in">
-        <form onSubmit={e => { e.preventDefault(); if(login.email==='admin@elegance.com' && login.pass==='123456') setIsAdmin(true); else console.error('بيانات خاطئة. جرب: admin@elegance.com / 123456'); }} 
-          className="bg-white p-10 rounded-3xl shadow-xl w-full max-w-md border border-gray-100">
-          <h2 className="text-2xl font-bold text-center mb-6 text-[#c89b58]">دخول الإدارة</h2>
-          <input className="w-full mb-4 px-4 py-3 rounded-lg border outline-none focus:border-[#c89b58]" type="email" placeholder="البريد الإلكتروني" onChange={e=>setLogin({...login, email: e.target.value})} />
-          <input className="w-full mb-6 px-4 py-3 rounded-lg border outline-none focus:border-[#c89b58]" type="password" placeholder="كلمة المرور" onChange={e=>setLogin({...login, pass: e.target.value})} />
-          <Button type="submit" className="w-full py-3" variant="gold">دخول</Button>
-          <p className="text-xs text-center mt-4 text-gray-400">للتجربة: admin@elegance.com / 123456</p>
-        </form>
-      </div>
-    );
-
-    const handleAddSubmit = () => {
-        const price = Number(newProd.price);
-        const stock = Number(newProd.stock);
-        
-        if (!newProd.name || price <= 0 || stock <= 0 || isNaN(price) || isNaN(stock)) {
-            showNotification('يرجى ملء الاسم، السعر، والكمية بشكل صحيح.', 'error');
-            return;
-        }
-        
-        const images = [newProd.image1, newProd.image2, newProd.image3].filter(img => img.trim());
-        if (images.length === 0) {
-            showNotification('يرجى إضافة رابط صورة واحد على الأقل.', 'error');
-            return;
-        }
-
-        const productData = {
-            name: newProd.name,
-            price: price,
-            stock: stock,
-            category: newProd.category,
-            images: images, 
-            isNew: true,
-        };
-
-        setProducts(prev => [{ id: Date.now(), ...productData }, ...prev]);
-        setNewProd({ name: '', price: '', stock: 1, category: PRODUCT_CATEGORIES[0], image1: '', image2: '', image3: '' });
-        showNotification('تمت إضافة المنتج بنجاح');
-    };
-
-    const deleteProduct = (id) => {
-        setProducts(products.filter(x => x.id !== id));
-        setProductToDelete(null); 
-        showNotification('تم حذف المنتج بنجاح');
-    };
-    
-    const updateProductStock = (id, newStock) => {
-        if (newStock < 0 || isNaN(newStock)) return;
-        setProducts(products.map(p => p.id === id ? { ...p, stock: newStock } : p));
-        showNotification('تم تحديث المخزون', 'success');
-    }
-
-    const updateOrderStatus = (orderId, currentStatus) => {
-        let newStatus;
-        let msg;
-        switch (currentStatus) {
-            case 'pending':
-                newStatus = 'confirmed';
-                msg = 'تم تأكيد الطلب بنجاح';
-                break;
-            case 'confirmed':
-                newStatus = 'shipped';
-                msg = 'تم وضع علامة على الطلب كـ (تم الشحن)';
-                break;
-            case 'shipped':
-            default:
-                newStatus = 'pending'; 
-                msg = 'تم إعادة حالة الطلب إلى (جديد)';
-                break;
-        }
-        setOrders(orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
-        showNotification(msg, 'success');
-    };
-
-    // دالة مساعدة لعرض الحالة
-    const getStatusDisplay = (status) => {
-      switch (status) {
-        case 'pending': return { text: 'جديد', color: 'yellow-700', bg: 'yellow-100', border: 'border-yellow-500' };
-        case 'confirmed': return { text: 'تم التأكيد', color: 'blue-700', bg: 'blue-100', border: 'border-blue-500' };
-        case 'shipped': return { text: 'تم الشحن', color: 'green-700', bg: 'green-100', border: 'border-green-500' };
-        default: return { text: 'غير معروف', color: 'gray-700', bg: 'gray-100', border: 'border-gray-500' };
-      }
-    };
-    
-    const getNextStatusText = (status) => {
-        switch (status) {
-            case 'pending': return 'تأكيد الطلب';
-            case 'confirmed': return 'تحديد كـ (تم الشحن)';
-            case 'shipped': return 'إلغاء الحالة';
-            default: return 'تغيير الحالة';
-        }
-    };
-
-
-    return (
-      <div className="container mx-auto px-4 py-8 animate-fade-in">
-        {/* مودال التأكيد */}
-        {productToDelete && (
-            <DeleteConfirmationModal 
-                product={productToDelete}
-                onConfirm={() => deleteProduct(productToDelete.id)}
-                onCancel={() => setProductToDelete(null)}
-            />
-        )}
-
-        <div className="flex justify-between items-center mb-8 bg-white p-4 rounded-xl shadow-sm">
-          <h2 className="text-2xl font-bold text-gray-800">لوحة التحكم</h2>
-          <div className="flex gap-2">
-            <button onClick={() => setActiveTab('products')} className={`px-4 py-2 rounded-lg font-medium ${activeTab === 'products' ? 'bg-[#f09ab8] text-white' : 'bg-gray-100'}`}>المنتجات ({products.length})</button>
-            <button onClick={() => setActiveTab('orders')} className={`px-4 py-2 rounded-lg font-medium relative ${activeTab === 'orders' ? 'bg-[#f09ab8] text-white' : 'bg-gray-100'}`}>
-                الطلبات 
-                {orders.filter(o => o.status === 'pending').length > 0 && <span className="absolute -top-1 -right-1 bg-[#c89b58] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center">{orders.filter(o => o.status === 'pending').length}</span>}
-            </button>
-            <button onClick={() => setIsAdmin(false)} className="px-3 py-2 bg-red-50 text-red-500 rounded-lg"><LogOut size={20}/></button>
-          </div>
-        </div>
-
-        {activeTab === 'products' ? (
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* نموذج الإضافة */}
-            <div className="lg:col-span-1 h-fit">
-              <div className="bg-white p-6 rounded-2xl shadow-md border border-[#f09ab8]/20 sticky top-24">
-                <h3 className="font-bold text-lg mb-6 text-[#c89b58] flex items-center gap-2">
-                  <Plus className="w-5 h-5" /> إضافة منتج جديد
-                </h3>
-                <div className="space-y-4">
-                  <input value={newProd.name} onChange={e => setNewProd({...newProd, name: e.target.value})} className="w-full p-3 border rounded-xl outline-none focus:border-[#f09ab8]" placeholder="اسم المنتج" />
-                  <input type="number" value={newProd.price} min="1" onChange={e => setNewProd({...newProd, price: e.target.value})} className="w-full p-3 border rounded-xl outline-none focus:border-[#f09ab8]" placeholder="السعر (د.ج)" />
-                  <input type="number" value={newProd.stock} min="1" onChange={e => setNewProd({...newProd, stock: e.target.value})} className="w-full p-3 border rounded-xl outline-none focus:border-[#f09ab8]" placeholder="الكمية المتوفرة (المخزون)" />
-                  <select value={newProd.category} onChange={e => setNewProd({...newProd, category: e.target.value})} className="w-full p-3 border rounded-xl outline-none focus:border-[#f09ab8] bg-white">
-                    {PRODUCT_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                  </select>
-                  
-                  {/* حقول الصور المتعددة */}
-                  <h4 className="font-medium text-sm pt-2">روابط الصور (1 - 3) - يجب أن تكون روابط صور مباشرة</h4>
-                  <input value={newProd.image1} onChange={e => setNewProd({...newProd, image1: e.target.value})} className="w-full p-3 border rounded-xl outline-none focus:border-[#f09ab8] text-sm" placeholder="الرابط 1 (إجباري)" />
-                  <input value={newProd.image2} onChange={e => setNewProd({...newProd, image2: e.target.value})} className="w-full p-3 border rounded-xl outline-none focus:border-[#f09ab8] text-sm" placeholder="الرابط 2 (اختياري)" />
-                  <input value={newProd.image3} onChange={e => setNewProd({...newProd, image3: e.target.value})} className="w-full p-3 border rounded-xl outline-none focus:border-[#f09ab8] text-sm" placeholder="الرابط 3 (اختياري)" />
-
-
-                  <Button onClick={handleAddSubmit} className="w-full mt-2"><Plus size={20}/> إضافة للمتجر</Button>
-                </div>
-              </div>
-            </div>
-
-            {/* القائمة الحالية */}
-            <div className="lg:col-span-2 space-y-4">
-              <h3 className="font-bold text-lg mb-4 text-gray-800">قائمة المنتجات الحالية ({products.length})</h3>
-              {products.length === 0 ? (
-                <p className="text-center py-10 text-gray-500 bg-white rounded-xl shadow-sm">لا توجد منتجات حالياً. استخدم النموذج على اليسار للإضافة.</p>
-              ) : (
-                products.map(p => {
-                  const consumed = stockTracker[p.id] || 0;
-                  const remaining = p.stock - consumed;
-                  return (
-                  <div key={p.id} className="bg-white p-4 rounded-xl shadow-sm flex items-center gap-4 border border-gray-100">
-                    <img 
-                      src={p.images[0] || 'https://placehold.co/64x80/cccccc/333333?text=N/A'} 
-                      className="w-16 h-20 object-cover rounded-lg bg-gray-50" 
-                      alt={p.name}
-                      onError={(e) => { e.target.onerror = null; e.target.src = 'https://placehold.co/64x80/cccccc/333333?text=N/A'; }}
-                    />
-                    <div className="flex-1">
-                      <h4 className="font-bold text-gray-800">{p.name}</h4>
-                      <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">{p.category}</span>
-                      <p className={`mt-1 text-sm font-bold ${remaining <= 0 ? 'text-red-500' : remaining <= 2 ? 'text-yellow-600' : 'text-green-600'}`}>
-                          المخزون المتبقي: {remaining} / الكمية الكلية: {p.stock}
-                      </p>
-                    </div>
-                    <div className="w-40 flex flex-col gap-2">
-                      <div className="flex items-center gap-2">
-                          <input 
-                              type="number" 
-                              min="0" 
-                              value={p.stock}
-                              onChange={(e) => updateProductStock(p.id, Number(e.target.value))}
-                              className="w-1/2 p-1 border rounded-lg text-sm text-center"
-                          />
-                          <button 
-                              onClick={() => updateProductStock(p.id, Number(p.stock) + 1)}
-                              className="text-gray-500 hover:text-green-500"
-                          ><Plus size={16} /></button>
-                          <button 
-                              onClick={() => updateProductStock(p.id, Math.max(0, Number(p.stock) - 1))}
-                              className="text-gray-500 hover:text-red-500"
-                          ><Minus size={16} /></button>
-                      </div>
-                      <button 
-                          onClick={() => setProductToDelete(p)} 
-                          className="text-red-400 text-sm hover:text-red-600 flex items-center gap-1 justify-center bg-red-50 py-1 rounded-full"
-                      >
-                        <Trash2 size={14}/> حذف
-                      </button>
-                    </div>
-                  </div>
-                )})}
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="grid gap-6">
-            <h3 className="font-bold text-xl text-gray-800 border-b pb-2">سجل الطلبات ({orders.length})</h3>
-            {orders.length === 0 ? <p className="text-center py-12 text-gray-500 bg-white rounded-xl shadow-sm">لا توجد طلبات في السجل</p> : orders.map(o => {
-                const statusInfo = getStatusDisplay(o.status);
-                return (
-                <div key={o.id} className={`bg-white p-6 rounded-2xl shadow-lg border-r-4 ${statusInfo.border} flex flex-col lg:flex-row justify-between lg:items-center gap-6`}>
-                  
-                  {/* قسم تفاصيل الطلب */}
-                  <div className="flex-1">
-                    <div className="flex items-center gap-3 mb-2">
-                      <span className="font-bold text-lg">طلب رقم #{o.id}</span>
-                      <span className={`px-2 py-0.5 text-xs rounded-full font-bold ${statusInfo.bg} text-${statusInfo.color}`}>{statusInfo.text}</span>
-                      <span className="text-gray-400 text-sm">التاريخ: {o.date}</span>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-y-2 gap-x-4 text-sm text-gray-600 mb-4">
-                      <div className="flex items-center gap-2 font-bold"><User size={16}/> {o.customer}</div>
-                      <div className="flex items-center gap-2"><Phone size={16}/> <a href={`tel:${o.phone}`} className='hover:text-[#f09ab8]'>{o.phone}</a></div>
-                      <div className="flex items-center gap-2 col-span-full"><MapPin size={16}/> {o.location} ({o.address})</div>
-                    </div>
-                    <h5 className="font-semibold text-gray-700 mt-4 mb-2">المنتجات المطلوبة:</h5>
-                    <div className="flex flex-col gap-2 bg-gray-50 p-3 rounded-lg border">
-                      {o.items.map((it, i) => (
-                        <div key={i} className='flex justify-between items-center text-xs'>
-                            <span className="font-medium text-gray-800">{it.name} - مقاس {it.size}</span>
-                            <span className="text-gray-500">{it.quantity} × {it.price.toLocaleString()} د.ج</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                  
-                  {/* قسم الإجمالي وإجراءات الإدارة */}
-                  <div className="w-full lg:w-48 text-left flex flex-col items-start lg:items-end gap-3 justify-between border-t lg:border-0 pt-4 lg:pt-0">
-                    <span className="text-xl font-bold text-[#c89b58]">{o.total.toLocaleString()} د.ج</span>
-                    <Button 
-                        onClick={() => updateOrderStatus(o.id, o.status)} 
-                        className={`w-full py-2 rounded-lg text-sm font-bold text-white transition ${o.status === 'shipped' ? 'bg-gray-500 hover:bg-gray-600' : 'bg-green-500 hover:bg-green-600'}`}
-                        variant={o.status === 'shipped' ? 'outline' : 'primary'}
-                    >
-                        <Save size={16} /> {getNextStatusText(o.status)}
-                    </Button>
-                  </div>
-                </div>
-              )})}
-          </div>
-        )}
-      </div>
-    );
-  };
-
-  // --- الهيكل العام ---
-  return (
-    <div dir="rtl" className="min-h-screen bg-[#fdfbf7] text-[#4a4a4a] font-sans">
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Playfair+Display:wght@400;700&display=swap');
-        body { font-family: 'Almarai', sans-serif; }
-        .font-serif { font-family: 'Playfair Display', serif; }
-        .no-scrollbar::-webkit-scrollbar { display: none; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        .animate-fade-in { animation: fadeIn 0.5s ease-out forwards; }
-      `}</style>
-
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md shadow-sm">
-        <div className="container mx-auto px-4 py-4 flex justify-between items-center">
-          <button className="md:hidden" onClick={() => setMobileMenuOpen(true)}><Menu/></button>
-          <div onClick={() => navigateTo('home')} className="text-2xl font-bold cursor-pointer text-center leading-none">
-            <span className="font-serif text-[#f09ab8]">Elegance</span> <span className="text-xs text-[#c89b58] block">Wear</span>
-          </div>
-          <nav className="hidden md:flex gap-8 font-medium text-gray-600">
-            <button onClick={() => navigateTo('home')} className="hover:text-[#f09ab8]">الرئيسية</button>
-            <button onClick={() => navigateTo('products')} className="hover:text-[#f09ab8]">المنتجات</button>
-            <button onClick={() => navigateTo('admin')} className="hover:text-[#f09ab8]">الإدارة</button>
-          </nav>
-          <div className="flex gap-4 items-center">
-            <button onClick={() => navigateTo('cart')} className="relative">
-              <ShoppingBag className="text-gray-600 hover:text-[#f09ab8]" />
-              {cart.length > 0 && <span className="absolute -top-2 -right-2 bg-[#f09ab8] text-white text-xs w-5 h-5 rounded-full flex items-center justify-center font-bold">{cart.reduce((a, b) => a + b.quantity, 0)}</span>}
-            </button>
-          </div>
-        </div>
-      </header>
-      
-      {/* Mobile Menu (لشاشات الهاتف) */}
-      {mobileMenuOpen && (
-        <div className="fixed inset-0 z-50 bg-black/50 md:hidden animate-fade-in">
-          <div className="fixed right-0 top-0 w-64 h-full bg-white p-6 shadow-2xl">
-            <button onClick={() => setMobileMenuOpen(false)} className="absolute left-4 top-4 text-gray-600"><X size={24}/></button>
-            <div onClick={() => navigateTo('home')} className="text-2xl font-bold mb-8 text-[#f09ab8] pt-2">Elegance Wear</div>
-            <nav className="flex flex-col gap-4 font-medium text-gray-700">
-              <button onClick={() => navigateTo('home')} className="py-2 border-b text-right hover:text-[#f09ab8]">الرئيسية</button>
-              <button onClick={() => navigateTo('products')} className="py-2 border-b text-right hover:text-[#f09ab8]">المنتجات</button>
-              <button onClick={() => navigateTo('admin')} className="py-2 border-b text-right hover:text-[#f09ab8]">الإدارة</button>
-            </nav>
-            <div className="flex gap-3 mt-8 justify-end">
-                <a href={`https://instagram.com/${INSTAGRAM_HANDLE}`} target="_blank" rel="noopener noreferrer">
-                    <Instagram size={20} className="text-gray-500 hover:text-[#f09ab8]"/>
-                </a>
-                <a href={`https://facebook.com/${FACEBOOK_HANDLE}`} target="_blank" rel="noopener noreferrer">
-                    <Facebook size={20} className="text-gray-500 hover:text-[#f09ab8]"/>
-                </a>
-                <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer">
-                    <MessageSquare size={20} className="text-green-500 hover:text-green-700"/>
-                </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Notifications */}
-      <div className="fixed bottom-4 left-4 z-50 space-y-2">
-        {notifications.map(n => (
-          <div key={n.id} className={`bg-gray-800 text-white px-6 py-3 rounded-lg shadow-lg flex items-center gap-2 animate-fade-in ${n.type === 'error' ? 'bg-red-500' : 'bg-gray-800'}`}>
-            {n.type === 'error' ? <AlertTriangle size={18} className="text-white" /> : <CheckCircle size={18} className="text-green-400" />} {n.msg}
-          </div>
-        ))}
-      </div>
-
-      <main className="min-h-screen">
-        {currentPage === 'home' && <PageHome />}
-        {currentPage === 'products' && <PageProducts />}
-        {currentPage === 'product-detail' && <PageProductDetail />}
-        {currentPage === 'cart' && <PageCart />}
-        {currentPage === 'checkout' && <PageCheckout />}
-        {currentPage === 'admin' && <PageAdmin />}
-      </main>
-
-      <footer className="bg-white py-8 border-t border-[#f7c6d9] mt-auto text-center text-gray-500 text-sm">
-        <div className="container mx-auto px-4">
-            <div className="flex flex-col md:flex-row justify-center items-center gap-6 mb-4">
-                <a href={`https://instagram.com/${INSTAGRAM_HANDLE}`} target="_blank" rel="noopener noreferrer" className='flex items-center gap-1 text-[#f09ab8] hover:text-[#c89b58] transition'>
-                    <Instagram size={20} /> @{INSTAGRAM_HANDLE}
-                </a>
-                <a href={`https://facebook.com/${FACEBOOK_HANDLE}`} target="_blank" rel="noopener noreferrer" className='flex items-center gap-1 text-[#f09ab8] hover:text-[#c89b58] transition'>
-                    <Facebook size={20} /> @{FACEBOOK_HANDLE}
-                </a>
-                <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-green-500 hover:text-green-700 transition font-bold">
-                    <MessageSquare size={20} /> واتساب {WHATSAPP_NUMBER.substring(3).replace(/(\d{2})(\d{2})(\d{2})(\d{2})/, ' $1 $2 $3 $4')}
-                </a>
-                <a href={`tel:${CONTACT_PHONE}`} className="flex items-center gap-2 text-base text-[#f09ab8] hover:text-[#c89b58] transition">
-                    <Phone size={20}/> {CONTACT_PHONE.replace(/(\d{4})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4')}
-                </a>
-            </div>
-            <p>© 2025 Elegance Wear - جميع الحقوق محفوظة</p>
-        </div>
-      </footer>
-    </div>
-  );
+  // qty and remove handlers
+  container.querySelectorAll('[data-qty-dec]').forEach(btn => {
+    btn.addEventListener('click', ()=> {
+      const idx = Number(btn.dataset.qtyDec);
+      state.cart[idx].quantity = Math.max(1, state.cart[idx].quantity - 1);
+      render();
+    });
+  });
+  container.querySelectorAll('[data-qty-inc]').forEach(btn => {
+    btn.addEventListener('click', ()=> {
+      const idx = Number(btn.dataset.qtyInc);
+      const item = state.cart[idx];
+      const prod = state.products.find(p=> p.id == item.id);
+      const currentTotalConsumption = (state.stockTracker[item.id] || 0) + state.cart.filter(i => i.id === item.id).reduce((s,i)=> s+i.quantity, 0) - item.quantity;
+      const newQuantity = item.quantity + 1;
+      if (currentTotalConsumption + newQuantity > prod.stock) { showNotification('عذراً، لا يمكن تجاوز الكمية المتوفرة', 'error'); return; }
+      state.cart[idx].quantity = newQuantity;
+      render();
+    });
+  });
+  container.querySelectorAll('[data-remove]').forEach(btn => {
+    btn.addEventListener('click', ()=> {
+      const idx = Number(btn.dataset.remove);
+      state.cart.splice(idx,1);
+      render();
+    });
+  });
 }
 
+/* ---------- Checkout ---------- */
+function renderCheckout(container) {
+  const cartTotal = state.cart.reduce((s,i)=> s + (i.price * i.quantity), 0);
+  container.innerHTML = `
+    <div class="container mx-auto px-4 py-12 max-w-3xl animate-fade-in">
+      <h2 class="text-3xl font-bold text-center mb-8 font-serif text-pink-e">إتمام الطلب</h2>
+      <form id="checkout-form" class="bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
+        <h3 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">1. بيانات الزبون</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div><label class="block text-sm text-gray-700 mb-2">اللقب</label><input required name="lastName" class="w-full px-4 py-3 rounded-xl border bg-gray-50" placeholder="مثال: بن محمد" /></div>
+          <div><label class="block text-sm text-gray-700 mb-2">الإسم</label><input required name="firstName" class="w-full px-4 py-3 rounded-xl border bg-gray-50" placeholder="مثال: أمينة" /></div>
+        </div>
+
+        <div class="mb-8">
+          <label class="block text-sm text-gray-700 mb-2">رقم الهاتف</label>
+          <input required name="phone" type="tel" pattern="[0-9]{10}" class="w-full px-4 py-3 rounded-xl border bg-gray-50" placeholder="05/06/07 xxxxxxxx" />
+        </div>
+
+        <h3 class="text-xl font-bold text-gray-700 mb-4 border-b pb-2">2. معلومات التوصيل</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div><label class="block text-sm text-gray-700 mb-2">الولاية</label>
+            <select name="wilaya" class="w-full px-4 py-3 rounded-xl border bg-gray-50">
+              ${WILAYAS.map(w => `<option>${w}</option>`).join('')}
+            </select>
+          </div>
+          <div><label class="block text-sm text-gray-700 mb-2">المدينة (البلدية)</label><input required name="city" class="w-full px-4 py-3 rounded-xl border bg-gray-50" placeholder="مثال: باب الزوار" /></div>
+        </div>
+
+        <div class="mb-8"><label class="block text-sm text-gray-700 mb-2">العنوان التفصيلي</label><textarea required name="address" rows="2" class="w-full px-4 py-3 rounded-xl border bg-gray-50" placeholder="حي الزهور، عمارة 5، شقة 10..."></textarea></div>
+
+        <div class="border-t pt-6">
+          <div class="flex justify-between items-center mb-6"><span class="text-gray-600">المجموع الكلي (مع التوصيل)</span><span class="text-2xl font-bold text-gold-e">${(cartTotal+500).toLocaleString()} د.ج</span></div>
+          <button type="submit" class="w-full py-4 text-lg rounded-full bg-pink-e text-white">تأكيد الطلب</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  $('#checkout-form').addEventListener('submit', (e)=> {
+    e.preventDefault();
+    if (state.cart.length === 0) { showNotification('السلة فارغة. أضف منتجات أولا', 'error'); return; }
+    const form = Object.fromEntries(new FormData(e.target).entries());
+    const newOrder = {
+      id: Math.floor(Math.random()*90000)+10000,
+      customer: `${form.firstName} ${form.lastName}`,
+      phone: form.phone,
+      location: `${form.wilaya} - ${form.city}`,
+      address: form.address,
+      items: state.cart.map(it => ({ name: it.name, quantity: it.quantity, size: it.size, productId: it.id, price: it.price })),
+      total: state.cart.reduce((s,i)=> s + (i.price * i.quantity),0) + 500,
+      status: 'pending',
+      date: new Date().toLocaleDateString('ar-DZ')
+    };
+    // update stockTracker
+    state.stockTracker = { ...state.stockTracker };
+    state.cart.forEach(it => {
+      state.stockTracker[it.id] = (state.stockTracker[it.id] || 0) + it.quantity;
+    });
+    state.orders.unshift(newOrder);
+    state.cart = [];
+    saveAll();
+    showNotification('تم استلام طلبك بنجاح');
+    setTimeout(()=> navigate('home'), 2000);
+  });
+}
+
+/* ---------- Admin ---------- */
+function renderAdmin(container) {
+  // admin login or panel
+  if (!state.isAdmin) {
+    container.innerHTML = `
+      <div class="min-h-[60vh] flex items-center justify-center animate-fade-in">
+        <form id="admin-login" class="bg-white p-10 rounded-3xl shadow-xl w-full max-w-md border border-gray-100">
+          <h2 class="text-2xl font-bold text-center mb-6 text-gold-e">دخول الإدارة</h2>
+          <input name="email" class="w-full mb-4 px-4 py-3 rounded-lg border" type="email" placeholder="البريد الإلكتروني" />
+          <input name="pass" class="w-full mb-6 px-4 py-3 rounded-lg border" type="password" placeholder="كلمة المرور" />
+          <button class="w-full py-3 rounded-full bg-gold-e text-white">دخول</button>
+          <p class="text-xs text-center mt-4 text-gray-400">للتجربة: admin@elegance.com / 123456</p>
+        </form>
+      </div>
+    `;
+    $('#admin-login').addEventListener('submit', (e)=> {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(e.target).entries());
+      if (f.email === 'admin@elegance.com' && f.pass === '123456') {
+        state.isAdmin = true; render();
+      } else {
+        showNotification('بيانات خاطئة', 'error');
+      }
+    });
+    return;
+  }
+
+  // admin panel
+  container.innerHTML = `
+    <div class="container mx-auto px-4 py-8 animate-fade-in">
+      <div class="flex justify-between items-center mb-8 bg-white p-4 rounded-xl shadow-sm">
+        <h2 class="text-2xl font-bold text-gray-800">لوحة التحكم</h2>
+        <div class="flex gap-2">
+          <button id="tab-products" class="px-4 py-2 rounded-lg font-medium bg-pink-e text-white">المنتجات (${state.products.length})</button>
+          <button id="tab-orders" class="px-4 py-2 rounded-lg font-medium bg-gray-100">الطلبات (${state.orders.length})</button>
+          <button id="admin-logout" class="px-3 py-2 bg-red-50 text-red-500 rounded-lg"><i data-lucide="log-out"></i></button>
+        </div>
+      </div>
+
+      <div id="admin-body"></div>
+    </div>
+  `;
+  lucide.replace();
+
+  // default products tab
+  function renderProductsTab() {
+    $('#admin-body').innerHTML = `
+      <div class="grid lg:grid-cols-3 gap-8">
+        <div class="lg:col-span-1 h-fit">
+          <div class="bg-white p-6 rounded-2xl shadow-md border border-[#f09ab8]/20 sticky top-24">
+            <h3 class="font-bold text-lg mb-6 text-gold-e flex items-center gap-2"><i data-lucide="plus"></i> إضافة منتج جديد</h3>
+            <div class="space-y-4">
+              <input id="np-name" class="w-full p-3 border rounded-xl" placeholder="اسم المنتج" />
+              <input id="np-price" type="number" min="1" class="w-full p-3 border rounded-xl" placeholder="السعر (د.ج)" />
+              <input id="np-stock" type="number" min="1" class="w-full p-3 border rounded-xl" placeholder="الكمية (المخزون)" />
+              <select id="np-cat" class="w-full p-3 border rounded-xl">
+                ${PRODUCT_CATEGORIES.map(c=> `<option>${c}</option>`).join('')}
+              </select>
+              <h4 class="font-medium text-sm pt-2">روابط الصور (1 - 3)</h4>
+              <input id="np-img1" class="w-full p-3 border rounded-xl text-sm" placeholder="الرابط 1 (إجباري)" />
+              <input id="np-img2" class="w-full p-3 border rounded-xl text-sm" placeholder="الرابط 2 (اختياري)" />
+              <input id="np-img3" class="w-full p-3 border rounded-xl text-sm" placeholder="الرابط 3 (اختياري)" />
+              <button id="np-add" class="w-full py-3 mt-2 rounded-full bg-pink-e text-white">إضافة للمتجر</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-4">
+          <h3 class="font-bold text-lg mb-4 text-gray-800">قائمة المنتجات الحالية (${state.products.length})</h3>
+          <div id="admin-products-list"></div>
+        </div>
+      </div>
+    `;
+    lucide.replace();
+
+    // fill products list
+    const list = $('#admin-products-list');
+    if (state.products.length === 0) {
+      list.innerHTML = `<p class="text-center py-10 text-gray-500 bg-white rounded-xl shadow-sm">لا توجد منتجات حالياً.</p>`;
+    } else {
+      list.innerHTML = state.products.map(p => {
+        const consumed = state.stockTracker[p.id] || 0;
+        const remaining = p.stock - consumed;
+        return `
+          <div class="bg-white p-4 rounded-xl shadow-sm flex items-center gap-4 border border-gray-100 mb-3">
+            <img src="${p.images && p.images[0] ? p.images[0] : 'https://placehold.co/64x80/cccccc/333333?text=N/A'}" class="w-16 h-20 object-cover rounded-lg" />
+            <div class="flex-1">
+              <h4 class="font-bold">${p.name}</h4>
+              <span class="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded-full">${p.category || 'غير مصنف'}</span>
+              <p class="mt-1 text-sm font-bold ${remaining <= 0 ? 'text-red-500' : remaining <= 2 ? 'text-yellow-600' : 'text-green-600'}">المخزون المتبقي: ${remaining} / الكمية الكلية: ${p.stock}</p>
+            </div>
+            <div class="w-40 flex flex-col gap-2">
+              <div class="flex items-center gap-2">
+                <input data-stock-input="${p.id}" type="number" min="0" value="${p.stock}" class="w-1/2 p-1 border rounded-lg text-sm text-center" />
+                <button data-stock-inc="${p.id}" class="text-gray-500 hover:text-green-500"><i data-lucide="plus"></i></button>
+                <button data-stock-dec="${p.id}" class="text-gray-500 hover:text-red-500"><i data-lucide="minus"></i></button>
+              </div>
+              <button data-delete="${p.id}" class="text-red-400 text-sm hover:text-red-600 flex items-center gap-1 justify-center bg-red-50 py-1 rounded-full"><i data-lucide="trash-2"></i> حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.replace();
+    }
+
+    // handlers
+    $('#np-add').addEventListener('click', ()=> {
+      const name = $('#np-name').value.trim();
+      const price = Number($('#np-price').value);
+      const stock = Number($('#np-stock').value);
+      const cat = $('#np-cat').value;
+      const img1 = $('#np-img1').value.trim();
+      const img2 = $('#np-img2').value.trim();
+      const img3 = $('#np-img3').value.trim();
+      if (!name || isNaN(price) || price <= 0 || isNaN(stock) || stock <= 0) { showNotification('يرجى ملء الاسم والسعر والكمية بشكل صحيح','error'); return; }
+      const images = [img1, img2, img3].filter(x=> x);
+      if (images.length === 0) { showNotification('يرجى إضافة رابط صورة واحد على الأقل','error'); return; }
+      const pd = { id: Date.now(), name, price, stock, category: cat, images, isNew: true };
+      state.products.unshift(pd);
+      showNotification('تمت إضافة المنتج بنجاح');
+      render();
+    });
+
+    // delete & stock control (delegation)
+    $('#admin-products-list').addEventListener('click', (e)=> {
+      const del = e.target.closest('[data-delete]');
+      if (del) {
+        const id = Number(del.dataset.delete);
+        // confirmation
+        if (!confirm('هل أنت متأكد من حذف المنتج؟')) return;
+        state.products = state.products.filter(p=> p.id !== id);
+        delete state.stockTracker[id];
+        showNotification('تم حذف المنتج بنجاح');
+        render();
+      }
+      const inc = e.target.closest('[data-stock-inc]');
+      if (inc) {
+        const id = Number(inc.dataset.stockInc);
+        state.products = state.products.map(p=> p.id===id? {...p, stock: Number(p.stock)+1} : p);
+        showNotification('تم تحديث المخزون','success');
+        render();
+      }
+      const dec = e.target.closest('[data-stock-dec]');
+      if (dec) {
+        const id = Number(dec.dataset.stockDec);
+        state.products = state.products.map(p=> p.id===id? {...p, stock: Math.max(0, Number(p.stock)-1)} : p);
+        showNotification('تم تحديث المخزون','success');
+        render();
+      }
+    });
+
+    // allow manual stock input change
+    $('#admin-products-list').addEventListener('change', (e)=> {
+      if (e.target.dataset.stockInput) {
+        const id = Number(e.target.dataset.stockInput);
+        const v = Number(e.target.value);
+        if (isNaN(v) || v < 0) return;
+        state.products = state.products.map(p=> p.id===id? {...p, stock: v} : p);
+        showNotification('تم تحديث المخزون','success');
+        render();
+      }
+    });
+  }
+
+  function renderOrdersTab() {
+    $('#admin-body').innerHTML = `
+      <div class="grid gap-6">
+        <h3 class="font-bold text-xl text-gray-800 border-b pb-2">سجل الطلبات (${state.orders.length})</h3>
+        <div id="orders-list"></div>
+      </div>
+    `;
+    const ol = $('#orders-list');
+    if (state.orders.length === 0) ol.innerHTML = `<p class="text-center py-12 text-gray-500 bg-white rounded-xl shadow-sm">لا توجد طلبات في السجل</p>`;
+    else {
+      ol.innerHTML = state.orders.map(o => {
+        const statusInfo = o.status === 'pending' ? { text:'جديد', border:'border-yellow-500' } : o.status === 'confirmed' ? { text:'تم التأكيد', border:'border-blue-500'} : { text:'تم الشحن', border:'border-green-500'};
+        return `
+          <div class="bg-white p-6 rounded-2xl shadow-lg border-r-4 ${statusInfo.border} mb-4">
+            <div class="flex items-center gap-3 mb-2">
+              <span class="font-bold text-lg">طلب رقم #${o.id}</span>
+              <span class="px-2 py-0.5 text-xs rounded-full font-bold bg-gray-100">${statusInfo.text}</span>
+              <span class="text-gray-400 text-sm">التاريخ: ${o.date}</span>
+            </div>
+            <div class="text-sm text-gray-600 mb-4">
+              <div class="font-bold"><i data-lucide="user"></i> ${o.customer}</div>
+              <div class="mt-2"><i data-lucide="phone"></i> <a href="tel:${o.phone}" class="hover:text-pink-e">${o.phone}</a></div>
+              <div class="mt-2"><i data-lucide="map-pin"></i> ${o.location} (${o.address})</div>
+            </div>
+            <h5 class="font-semibold text-gray-700 mt-4 mb-2">المنتجات المطلوبة:</h5>
+            <div class="flex flex-col gap-2 bg-gray-50 p-3 rounded-lg border mb-4">
+              ${o.items.map(it=> `<div class="flex justify-between items-center text-xs"><span class="font-medium">${it.name} - مقاس ${it.size}</span><span class="text-gray-500">${it.quantity} × ${Number(it.price).toLocaleString()} د.ج</span></div>`).join('')}
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xl font-bold text-gold-e">${Number(o.total).toLocaleString()} د.ج</span>
+              <div class="flex gap-2">
+                <button data-order-action="${o.id}" class="px-3 py-2 rounded-lg text-sm font-bold bg-green-500 text-white">${o.status === 'pending' ? 'تأكيد الطلب' : o.status === 'confirmed' ? 'وضع علامة تم الشحن' : 'إلغاء الحالة'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.replace();
+
+      // actions
+      $('#orders-list').addEventListener('click', (e)=> {
+        const btn = e.target.closest('[data-order-action]');
+        if (!btn) return;
+        const id = Number(btn.dataset.orderAction);
+        state.orders = state.orders.map(o => {
+          if (o.id === id) {
+            let ns = o.status === 'pending' ? 'confirmed' : o.status === 'confirmed' ? 'shipped' : 'pending';
+            return {...o, status: ns};
+          }
+          return o;
+        });
+        showNotification('تم تحديث حالة الطلب','success');
+        render();
+      });
+    }
+  }
+
+  // tab switching
+  $('#tab-products').addEventListener('click', ()=> renderProductsTab());
+  $('#tab-orders').addEventListener('click', ()=> renderOrdersTab());
+  $('#admin-logout').addEventListener('click', ()=> { state.isAdmin = false; render(); });
+
+  // start with products tab
+  renderProductsTab();
+}
+
+/* ---------- Navigation ---------- */
+function navigate(page) {
+  state.currentPage = page;
+  state.mobileMenuOpen = false;
+  render();
+  window.scrollTo(0,0);
+}
+
+/* ---------- Setup UI bindings ---------- */
+function setupBindings() {
+  // header nav (desktop)
+  document.querySelectorAll('button[data-nav]').forEach(b => b.addEventListener('click', ()=> navigate(b.dataset.nav)));
+  // logo
+  $('#logo').addEventListener('click', ()=> navigate('home'));
+  // mobile menu
+  $('#mobile-menu-btn').addEventListener('click', ()=> {
+    state.mobileMenuOpen = true; $('#mobile-menu').classList.remove('hidden');
+  });
+  $('#mobile-close').addEventListener('click', ()=> {
+    state.mobileMenuOpen = false; $('#mobile-menu').classList.add('hidden');
+  });
+  // mobile nav buttons inside menu
+  $('#mobile-menu').addEventListener('click', (e)=> {
+    const btn = e.target.closest('button[data-nav]');
+    if (btn) { navigate(btn.dataset.nav); $('#mobile-menu').classList.add('hidden'); }
+  });
+  // open cart
+  $('#open-cart').addEventListener('click', ()=> navigate('cart'));
+  // delegate nav in header nav (desktop)
+  document.querySelectorAll('nav button[data-nav]').forEach(b => b.addEventListener('click', ()=> navigate(b.dataset.nav)));
+  // dynamic elements will be attached during render
+}
+
+/* ---------- Init ---------- */
+(function init() {
+  setupBindings();
+  render();
+  lucide.replace();
+  // keyboard: press Escape to close mobile menu (quick)
+  window.addEventListener('keyup', (e) => { if (e.key === 'Escape') { $('#mobile-menu').classList.add('hidden'); } });
+})();
+
+</script>
+</body>
+</html>
